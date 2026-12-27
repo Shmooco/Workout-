@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172d46">
+<title>My Fitness – Workout Tracker</title>
+<style>
+:root{--navy:#172d46;--blue:#29425d;--green:#16834a;--bg:#f3f6fa;--card:#fff;--text:#172334;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:24px 18px 20px;border-radius:0 0 22px 22px}
+.wrap{max-width:720px;margin:auto;padding:0 14px 30px}
+.kicker{font-size:12px;letter-spacing:1.2px;font-weight:800;color:#a9d8bf}
+h1{font-size:29px;margin:5px 0}.sub{color:#d5e2ef;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.stat{background:var(--blue);padding:13px;border-radius:13px}.stat strong{font-size:25px;display:block}.stat span{font-size:12px;color:#d5e2ef}
+.track{height:9px;background:#40566d;border-radius:99px;overflow:hidden;margin-top:13px}.fill{height:100%;width:0;background:#4ade80;transition:width .2s}
+main{padding-top:18px}.section-title{font-size:14px;font-weight:800;margin:4px 0 10px}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{font:inherit;cursor:pointer}.day{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 4px;font-weight:700;color:var(--text)}
+.day.active{background:var(--navy);border-color:var(--navy);color:white}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 3px 12px #0f172a08}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.dayname{font-size:22px;font-weight:800}.meta{font-size:13px;color:var(--muted);margin-top:3px}
+.pill{font-size:11px;font-weight:800;padding:6px 9px;border-radius:99px;background:#e7f5ec;color:#17643b}
+.pill.light{background:#e8f1fc;color:#245a91}.pill.rest{background:#eef0f3;color:#596579}
+.exercise{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}
+.exercise input{width:21px;height:21px;accent-color:var(--green);flex-shrink:0}
+.exercise label{flex:1;cursor:pointer}.exercise strong{display:block;font-size:14px}.exercise small{display:block;color:var(--muted);margin-top:3px}
+.exercise.done{background:#f0faf3}.exercise.done strong{text-decoration:line-through;color:#64748b}
+.progressline{height:7px;background:#e8edf2;border-radius:99px;overflow:hidden;margin-top:12px}.progressline div{height:100%;background:var(--green);width:0}
+.done-msg{display:none;background:#e7f5ec;color:#17643b;border-radius:10px;padding:10px;font-size:13px;font-weight:700;margin-top:12px}
+.restbox{text-align:center;padding:30px 12px;background:#f6f8fa;border-radius:13px;margin-top:12px}.restbox .emoji{font-size:32px}
+.equipment{display:flex;flex-wrap:wrap;gap:7px}.tag{background:#eef3f8;padding:7px 10px;border-radius:99px;font-size:12px}
+.actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:11px;margin:18px 0}
+@media(min-width:600px){.days{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="kicker">YOUR PERSONAL WORKOUT TRACKER</div><h1>💪 My Fitness</h1><div class="sub">Build strength. Improve fitness. Stay consistent.</div>
+<div class="stats"><div class="stat"><strong id="doneCount">0/25</strong><span>Exercises completed</span></div><div class="stat"><strong id="percent">0%</strong><span>Weekly progress</span></div></div>
+<div class="track"><div class="fill" id="overallFill"></div></div>
+</div></header>
+<main class="wrap">
+<div class="section-title">CHOOSE YOUR DAY</div><div class="days" id="days"></div>
+<section class="panel">
+<div class="row"><div><div class="dayname" id="dayTitle">Monday</div><div class="meta" id="dayMeta"></div></div><span class="pill" id="dayPill">Strength</span></div>
+<div id="exerciseList"></div><div class="progressline"><div id="dayFill"></div></div>
+<div class="meta" id="dayProgress" style="margin-top:7px"></div>
+<div class="done-msg" id="doneMessage">🎉 Today's session completed!</div>
+</section>
+<section class="panel">
+<div class="section-title">YOUR EQUIPMENT</div>
+<div class="equipment"><span class="tag">🏋️ Adjustable dumbbells</span><span class="tag">🪑 Weight bench</span><span class="tag">🚶 Treadmill</span><span class="tag">🚴 Exercise bike</span></div>
+<p class="note">Start with light, manageable weights and focus on controlled technique. Warm up before workouts, rest between sets and stop if anything hurts. At 13, have a knowledgeable adult supervise strength training. This app stores your checkmarks on this device.</p>
+<div class="actions"><button class="secondary" id="resetDay">Reset this day</button><button class="secondary" id="resetWeek">Reset whole week</button></div>
+</section>
+<footer>My Fitness • Your weekly plan</footer>
+</main>
+<script>
+const plan=[
+{day:"Monday",type:"Upper body strength",duration:"45–55 min",items:[["Dumbbell bench press","3 × 10"],["One-arm dumbbell rows","3 × 10 each"],["Bicep curls","3 × 12"],["Lateral raises","2 × 12"],["Dumbbell floor press","2 × 10"],["Treadmill","10–15 min"]]},
+{day:"Tuesday",type:"Cardio and core",duration:"45–50 min",items:[["Exercise bike","20 min"],["Treadmill walking","15 min"],["Dead bugs","3 × 10"],["Plank","2 × 15–20 sec"],["Stretching","5 min"]]},
+{day:"Wednesday",type:"Full body strength",duration:"45–55 min",items:[["Goblet squats","3 × 10"],["Dumbbell Romanian deadlift","2 × 10"],["Dumbbell chest press","3 × 10"],["Dumbbell rows","2 × 12"],["Glute bridges","2 × 12"],["Exercise bike","10 min"]]},
+{day:"Thursday",type:"Cardio and upper body",duration:"About 45 min",items:[["Treadmill","15 min"],["Exercise bike","15 min"],["Seated bicep curls","2 × 12"],["Shoulder mobility","5 min"],["Stretching","5 min"]]},
+{day:"Friday",type:"Rest day",duration:"Day off",items:[]},
+{day:"Saturday",type:"Light activity",duration:"About 15 min",items:[["Easy exercise bike","10 min"],["Gentle stretching","5 min"]]},
+{day:"Sunday",type:"Light activity",duration:"About 15 min",items:[["Comfortable treadmill walk","10 min"],["Gentle stretching","5 min"]]}
+];
+const total=plan.reduce((n,d)=>n+d.items.length,0);
+let checks={};try{checks=JSON.parse(localStorage.getItem("myFitnessChecks")||"{}")}catch(e){}
+let selected="Monday";
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("myFitnessChecks",JSON.stringify(checks))}
+function key(day,name){return day+"::"+name}
+function render(){
+ const days=$("days");days.innerHTML="";
+ plan.forEach(d=>{let b=document.createElement("button");b.className="day"+(selected===d.day?" active":"");b.textContent=d.day.slice(0,3);b.setAttribute("aria-label",d.day);b.onclick=()=>{selected=d.day;render()};days.appendChild(b)});
+ const d=plan.find(x=>x.day===selected),list=$("exerciseList");
+ $("dayTitle").textContent=d.day;$("dayMeta").textContent=d.type+" · "+d.duration;
+ const pill=$("dayPill");pill.textContent=d.type;pill.className="pill"+(d.type==="Rest day"?" rest":d.type==="Light activity"?" light":"");
+ list.innerHTML="";
+ if(!d.items.length){list.innerHTML='<div class="restbox"><div class="emoji">☕</div><strong>Rest day!</strong><div class="meta">No workout today. Recover and recharge.</div></div>'}
+ d.items.forEach(([name,reps])=>{
+  const k=key(d.day,name),done=!!checks[k],wrap=document.createElement("div");wrap.className="exercise"+(done?" done":"");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=done;cb.id="ex"+d.items.indexOf(d.items.find(x=>x[0]===name));
+  cb.onchange=()=>{checks[k]=cb.checked;save();render()};
+  const label=document.createElement("label");label.htmlFor=cb.id;
+  const strong=document.createElement("strong");strong.textContent=name;
+  const small=document.createElement("small");small.textContent=reps;
+  label.append(strong,small);wrap.append(cb,label);list.appendChild(wrap);
+ });
+ const dayDone=d.items.filter(x=>checks[key(d.day,x[0])]).length,dayTotal=d.items.length;
+ $("dayFill").style.width=(dayTotal?dayDone/dayTotal*100:0)+"%";
+ $("dayProgress").textContent=dayTotal?`${dayDone} of ${dayTotal} exercises completed`:"Enjoy your rest.";
+ $("doneMessage").style.display=dayTotal&&dayDone===dayTotal?"block":"none";
+ const allDone=Object.values(checks).filter(Boolean).length;
+ $("doneCount").textContent=allDone+"/"+total;$("percent").textContent=Math.round(allDone/total*100)+"%";$("overallFill").style.width=(allDone/total*100)+"%";
+}
+$("resetDay").onclick=()=>{plan.find(x=>x.day===selected).items.forEach(([n])=>delete checks[key(selected,n)]);save();render()};
+$("resetWeek").onclick=()=>{if(confirm("Reset all weekly checkmarks?")){checks={};save();render()}};
+render();
+</script>
+</body></html>
