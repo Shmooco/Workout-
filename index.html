@@ -1,106 +1,637 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#172d46">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
 <title>My Fitness – Workout Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#172d46;--blue:#29425d;--green:#16834a;--bg:#f3f6fa;--card:#fff;--text:#172334;--muted:#64748b;--line:#e2e8f0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:var(--navy);color:white;padding:24px 18px 20px;border-radius:0 0 22px 22px}
-.wrap{max-width:720px;margin:auto;padding:0 14px 30px}
-.kicker{font-size:12px;letter-spacing:1.2px;font-weight:800;color:#a9d8bf}
-h1{font-size:29px;margin:5px 0}.sub{color:#d5e2ef;font-size:14px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.stat{background:var(--blue);padding:13px;border-radius:13px}.stat strong{font-size:25px;display:block}.stat span{font-size:12px;color:#d5e2ef}
-.track{height:9px;background:#40566d;border-radius:99px;overflow:hidden;margin-top:13px}.fill{height:100%;width:0;background:#4ade80;transition:width .2s}
-main{padding-top:18px}.section-title{font-size:14px;font-weight:800;margin:4px 0 10px}
-.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-button{font:inherit;cursor:pointer}.day{border:1px solid var(--line);background:white;border-radius:11px;padding:10px 4px;font-weight:700;color:var(--text)}
-.day.active{background:var(--navy);border-color:var(--navy);color:white}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 3px 12px #0f172a08}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.dayname{font-size:22px;font-weight:800}.meta{font-size:13px;color:var(--muted);margin-top:3px}
-.pill{font-size:11px;font-weight:800;padding:6px 9px;border-radius:99px;background:#e7f5ec;color:#17643b}
-.pill.light{background:#e8f1fc;color:#245a91}.pill.rest{background:#eef0f3;color:#596579}
-.exercise{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}
-.exercise input{width:21px;height:21px;accent-color:var(--green);flex-shrink:0}
-.exercise label{flex:1;cursor:pointer}.exercise strong{display:block;font-size:14px}.exercise small{display:block;color:var(--muted);margin-top:3px}
-.exercise.done{background:#f0faf3}.exercise.done strong{text-decoration:line-through;color:#64748b}
-.progressline{height:7px;background:#e8edf2;border-radius:99px;overflow:hidden;margin-top:12px}.progressline div{height:100%;background:var(--green);width:0}
-.done-msg{display:none;background:#e7f5ec;color:#17643b;border-radius:10px;padding:10px;font-size:13px;font-weight:700;margin-top:12px}
-.restbox{text-align:center;padding:30px 12px;background:#f6f8fa;border-radius:13px;margin-top:12px}.restbox .emoji{font-size:32px}
-.equipment{display:flex;flex-wrap:wrap;gap:7px}.tag{background:#eef3f8;padding:7px 10px;border-radius:99px;font-size:12px}
-.actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700}
-.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
-footer{text-align:center;color:var(--muted);font-size:11px;margin:18px 0}
-@media(min-width:600px){.days{grid-template-columns:repeat(7,1fr)}}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  :root{
+    --bg:#edf1f6; --card:#ffffff; --card2:#f4f7fa; --ink:#122334; --muted:#5d6f82;
+    --line:#dce4ec; --navy:#10273d; --navy2:#1a3a56; --lime:#8fd41f; --green:#14804a;
+    --green-soft:#e4f5e9; --blue-soft:#e4eef9; --blue:#2563a8; --amber:#b45309; --amber-soft:#fdf0dd;
+    --track:#dbe4ed; --shadow:0 10px 30px rgba(16,39,61,.08);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0a141f; --card:#12202f; --card2:#162839; --ink:#eaf2f8; --muted:#9db2c4;
+      --line:#24394d; --navy:#0d1f31; --navy2:#17324c; --lime:#a6e63a; --green:#4ade80;
+      --green-soft:#123324; --blue-soft:#17324c; --blue:#7db8ec; --amber:#fbbf24; --amber-soft:#33270e;
+      --track:#24394d; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+  button{font:inherit;cursor:pointer;color:inherit}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Hero ---------- */
+  header{background:linear-gradient(135deg,var(--navy) 55%,var(--navy2));color:#fff;border-radius:0 0 26px 26px;overflow:hidden;position:relative}
+  header::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border:34px solid rgba(143,212,31,.14);border-radius:50%}
+  .hero{position:relative;z-index:1;display:flex;gap:22px;align-items:center;justify-content:space-between;padding:26px 0 24px}
+  .hero-copy{min-width:0}
+  .hero h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,7vw,56px);line-height:.98;margin:0;font-weight:700;letter-spacing:.2px;text-transform:uppercase}
+  .hero h1 em{font-style:normal;color:var(--lime)}
+  .hero p{margin:10px 0 0;color:#c9d9e8;font-size:16px;line-height:1.45;max-width:420px}
+  .today-chip{display:inline-flex;align-items:center;gap:7px;margin-top:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#eaf3fb;font-size:13px;font-weight:700;padding:7px 12px;border-radius:99px}
+  .today-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+  .ring-wrap{flex-shrink:0;text-align:center}
+  .ring{position:relative;width:132px;height:132px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .ring-bg{stroke:rgba(255,255,255,.16)}
+  .ring .ring-fg{stroke:var(--lime);transition:stroke-dashoffset .5s ease}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring-center strong{font-family:"Barlow Condensed",sans-serif;font-size:38px;line-height:1}
+  .ring-center span{font-size:11px;color:#c9d9e8;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-top:3px}
+  .ring-caption{font-size:13px;color:#c9d9e8;margin-top:8px;font-weight:600}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 0 22px;position:relative;z-index:1}
+  .hstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px}
+  .hstat strong{font-family:"Barlow Condensed",sans-serif;font-size:28px;display:block;line-height:1}
+  .hstat span{font-size:12.5px;color:#c9d9e8;font-weight:600}
+
+  /* ---------- Layout ---------- */
+  main{padding:20px 0 34px}
+  .grid{display:grid;gap:16px}
+  @media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) 320px;align-items:start}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .panel + .panel{margin-top:16px}
+  .section-title{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+
+  /* ---------- Day picker ---------- */
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+  .day{border:1.5px solid var(--line);background:var(--card);border-radius:13px;padding:9px 2px 8px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:58px;position:relative}
+  .day small{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+  .day .mini{width:22px;height:4px;border-radius:99px;background:var(--track);overflow:hidden}
+  .day .mini i{display:block;height:100%;background:var(--green);border-radius:99px}
+  .day.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .day.active small{color:#bcd2e6}
+  .day.active .mini{background:rgba(255,255,255,.25)}
+  .day.active .mini i{background:var(--lime)}
+  .day .today-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--lime)}
+  .day .tick{color:var(--green);font-size:12px;line-height:1}
+  .day.active .tick{color:var(--lime)}
+  @media(max-width:480px){.day{font-size:13px;padding:8px 1px}.days{gap:5px}}
+
+  /* ---------- Workout panel ---------- */
+  .day-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .dayname{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;line-height:1;text-transform:uppercase}
+  .meta{font-size:14px;color:var(--muted);margin-top:5px;font-weight:500}
+  .pill{font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;background:var(--green-soft);color:var(--green);white-space:nowrap}
+  .pill.light{background:var(--blue-soft);color:var(--blue)}
+  .pill.rest{background:var(--amber-soft);color:var(--amber)}
+  .warmup{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px dashed var(--line);border-radius:13px;padding:12px 14px;margin-top:16px;font-size:14px;line-height:1.45}
+  .warmup svg{flex-shrink:0;margin-top:1px;color:var(--amber)}
+  .warmup strong{display:block}
+  .warmup span{color:var(--muted)}
+
+  .exercise{border:1.5px solid var(--line);border-radius:14px;margin-top:10px;background:var(--card);transition:border-color .15s,background .15s}
+  .exercise.done{background:var(--green-soft);border-color:transparent}
+  .ex-main{display:flex;align-items:center;gap:13px;padding:13px 14px}
+  .ex-main label{flex:1;cursor:pointer;display:flex;align-items:center;gap:13px;min-height:40px}
+  .ex-main input[type="checkbox"]{width:26px;height:26px;accent-color:var(--green);flex-shrink:0;margin:0;cursor:pointer}
+  .ex-text{min-width:0}
+  .ex-text strong{display:block;font-size:16px;line-height:1.25}
+  .exercise.done .ex-text strong{text-decoration:line-through;color:var(--muted)}
+  .ex-text small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px;font-weight:600}
+  .tip-btn{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:0 13px;font-size:13px;font-weight:700;flex-shrink:0}
+  .exercise.done .tip-btn{background:var(--card)}
+  .tip{display:none;padding:0 14px 14px 53px;font-size:14px;line-height:1.55;color:var(--muted)}
+  .tip.open{display:block}
+  @media(max-width:480px){.tip{padding-left:14px}}
+
+  .progressline{height:8px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:16px}
+  .progressline div{height:100%;background:linear-gradient(90deg,var(--green),var(--lime));width:0;transition:width .35s ease;border-radius:99px}
+  .day-progress{font-size:13.5px;color:var(--muted);margin-top:8px;font-weight:600}
+  .done-msg{display:none;background:var(--green-soft);color:var(--green);border-radius:12px;padding:13px 14px;font-size:15px;font-weight:800;margin-top:14px;text-align:center}
+  .done-msg.show{display:block}
+  .restbox{text-align:center;padding:34px 16px;background:var(--card2);border-radius:14px;margin-top:16px}
+  .restbox svg{color:var(--amber)}
+  .restbox strong{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;text-transform:uppercase;margin-top:8px}
+  .restbox p{color:var(--muted);margin:6px auto 0;max-width:340px;line-height:1.5;font-size:14.5px}
+
+  .actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+  .btn{border:1.5px solid var(--line);background:var(--card);border-radius:11px;padding:0 15px;font-size:14px;font-weight:700;min-height:42px}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.danger-armed{background:#b91c1c;border-color:#b91c1c;color:#fff}
+  .btn:disabled{opacity:.45;cursor:default}
+
+  /* ---------- Sidebar: timer ---------- */
+  .timer-display{font-family:"Barlow Condensed",sans-serif;font-size:64px;font-weight:700;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+  .timer-label{text-align:center;color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-top:4px}
+  .timer-bar{height:8px;background:var(--track);border-radius:99px;overflow:hidden;margin:14px 0}
+  .timer-bar div{height:100%;background:var(--lime);width:100%;border-radius:99px}
+  .timer-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .preset{border:1.5px solid var(--line);background:var(--card2);border-radius:10px;font-weight:800;font-size:14px;min-height:42px}
+  .preset.active{background:var(--navy);border-color:var(--navy);color:#fff}
+  .timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .timer-actions .btn{min-height:46px;font-size:15px}
+  .timer-done{color:var(--green)}
+
+  /* ---------- Sidebar: week overview ---------- */
+  .week-row{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:none;padding:9px 8px;border-radius:11px;min-height:44px}
+  .week-row:hover{background:var(--card2)}
+  .week-row.selected{background:var(--card2);box-shadow:inset 0 0 0 1.5px var(--line)}
+  .week-row .wd{font-weight:800;font-size:14px;width:38px;flex-shrink:0}
+  .week-row .wt{flex:1;min-width:0;font-size:13.5px;color:var(--muted);font-weight:600;line-height:1.3}
+  .week-row .wbar{width:44px;height:6px;background:var(--track);border-radius:99px;overflow:hidden;flex-shrink:0}
+  .week-row .wbar i{display:block;height:100%;background:var(--green);border-radius:99px}
+  .week-row .wc{font-size:12.5px;font-weight:800;color:var(--muted);width:34px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .week-row.is-today .wd{color:var(--green)}
+
+  /* ---------- Equipment & safety ---------- */
+  .equipment{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .equip{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:700;line-height:1.25}
+  .equip svg{flex-shrink:0;color:var(--blue)}
+  .note{font-size:13.5px;color:var(--muted);line-height:1.6;margin:14px 0 0}
+  .note strong{color:var(--ink)}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin:20px 0 4px;font-weight:600}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+  .confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(680deg);opacity:.15}}
+  @media (prefers-reduced-motion:reduce){
+    .confetti{display:none}
+    *{transition:none !important;animation:none !important}
+  }
+  @media(max-width:560px){
+    .hero{flex-direction:row;gap:14px;padding:22px 0 18px}
+    .hero h1{font-size:33px}
+    .ring{width:96px;height:96px}
+    .ring-center strong{font-size:30px}
+    .hero p{font-size:14.5px}
+    .hstat{padding:10px 11px}.hstat strong{font-size:23px}
+    .panel{padding:15px}
+  }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<div class="kicker">YOUR PERSONAL WORKOUT TRACKER</div><h1>💪 My Fitness</h1><div class="sub">Build strength. Improve fitness. Stay consistent.</div>
-<div class="stats"><div class="stat"><strong id="doneCount">0/25</strong><span>Exercises completed</span></div><div class="stat"><strong id="percent">0%</strong><span>Weekly progress</span></div></div>
-<div class="track"><div class="fill" id="overallFill"></div></div>
-</div></header>
+
+<header>
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Build strength.<br><em>Stay consistent.</em></h1>
+        <p>Your weekly plan with dumbbells, bench, treadmill and bike — tick each exercise off as you go.</p>
+        <span class="today-chip"><span class="dot"></span><span id="todayChip">Today</span></span>
+      </div>
+      <div class="ring-wrap" aria-label="Weekly progress">
+        <div class="ring">
+          <svg width="100%" height="100%" viewBox="0 0 132 132" aria-hidden="true">
+            <circle class="ring-bg" cx="66" cy="66" r="58" fill="none" stroke-width="11"/>
+            <circle class="ring-fg" id="ringFg" cx="66" cy="66" r="58" fill="none" stroke-width="11" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-center"><strong id="percent">0%</strong><span>of the week</span></div>
+        </div>
+        <div class="ring-caption" id="ringCaption">0 of 26 exercises</div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><strong id="statDone">0/26</strong><span>Exercises done</span></div>
+      <div class="hstat"><strong id="statSessions">0/6</strong><span>Sessions finished</span></div>
+      <div class="hstat"><strong id="statLeft">26</strong><span>Still to go</span></div>
+    </div>
+  </div>
+</header>
+
 <main class="wrap">
-<div class="section-title">CHOOSE YOUR DAY</div><div class="days" id="days"></div>
-<section class="panel">
-<div class="row"><div><div class="dayname" id="dayTitle">Monday</div><div class="meta" id="dayMeta"></div></div><span class="pill" id="dayPill">Strength</span></div>
-<div id="exerciseList"></div><div class="progressline"><div id="dayFill"></div></div>
-<div class="meta" id="dayProgress" style="margin-top:7px"></div>
-<div class="done-msg" id="doneMessage">🎉 Today's session completed!</div>
-</section>
-<section class="panel">
-<div class="section-title">YOUR EQUIPMENT</div>
-<div class="equipment"><span class="tag">🏋️ Adjustable dumbbells</span><span class="tag">🪑 Weight bench</span><span class="tag">🚶 Treadmill</span><span class="tag">🚴 Exercise bike</span></div>
-<p class="note">Start with light, manageable weights and focus on controlled technique. Warm up before workouts, rest between sets and stop if anything hurts. At 13, have a knowledgeable adult supervise strength training. This app stores your checkmarks on this device.</p>
-<div class="actions"><button class="secondary" id="resetDay">Reset this day</button><button class="secondary" id="resetWeek">Reset whole week</button></div>
-</section>
-<footer>My Fitness • Your weekly plan</footer>
+  <p class="section-title" style="margin-top:2px">Choose your day</p>
+  <div class="days" id="days" role="tablist" aria-label="Days of the week"></div>
+
+  <div class="grid" style="margin-top:16px">
+    <div>
+      <section class="panel" aria-live="polite">
+        <div class="day-head">
+          <div>
+            <div class="dayname" id="dayTitle">Monday</div>
+            <div class="meta" id="dayMeta"></div>
+          </div>
+          <span class="pill" id="dayPill">Strength</span>
+        </div>
+
+        <div class="warmup" id="warmup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="m4.9 4.9 2.8 2.8"/><path d="M2 12h4"/><path d="m4.9 19.1 2.8-2.8"/><path d="M12 18v4"/><path d="m19.1 19.1-2.8-2.8"/><path d="M22 12h-4"/><path d="m19.1 4.9-2.8 2.8"/></svg>
+          <div><strong>Warm up first</strong><span>2–3 minutes of easy bike or treadmill, plus a few arm circles and bodyweight squats, before your first set.</span></div>
+        </div>
+
+        <div id="exerciseList"></div>
+
+        <div class="progressline" id="dayBarWrap"><div id="dayFill"></div></div>
+        <div class="day-progress" id="dayProgress"></div>
+        <div class="done-msg" id="doneMessage">Session complete — great work. Time to refuel and rest.</div>
+
+        <div class="actions">
+          <button class="btn primary" id="markAll">Mark all done</button>
+          <button class="btn" id="resetDay">Clear this day</button>
+          <button class="btn" id="resetWeek">Reset whole week</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <p class="section-title">Train smart</p>
+        <p class="note" style="margin-top:0">Start with <strong>light, manageable weights</strong> and focus on controlled technique — if your form breaks down, the weight is too heavy. Rest between sets (the timer helps), breathe out on the effort, and <strong>stop if anything hurts</strong>. At 13, have a knowledgeable adult supervise strength training.</p>
+        <p class="note">Checkmarks are saved on this device, so your progress is here when you come back.</p>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel" aria-label="Rest timer">
+        <p class="section-title">Rest timer</p>
+        <div class="timer-display" id="timerDisplay">1:00</div>
+        <div class="timer-label" id="timerLabel">Between sets</div>
+        <div class="timer-bar"><div id="timerFill"></div></div>
+        <div class="timer-presets" id="timerPresets">
+          <button class="preset" data-secs="30">30s</button>
+          <button class="preset active" data-secs="60">60s</button>
+          <button class="preset" data-secs="90">90s</button>
+          <button class="preset" data-secs="120">2m</button>
+        </div>
+        <div class="timer-actions">
+          <button class="btn primary" id="timerToggle">Start</button>
+          <button class="btn" id="timerReset">Reset</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Week at a glance">
+        <p class="section-title">Week at a glance</p>
+        <div id="weekOverview"></div>
+      </section>
+
+      <section class="panel">
+        <p class="section-title">Your equipment</p>
+        <div class="equipment">
+          <div class="equip">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg>
+            Adjustable dumbbells
+          </div>
+          <div class="equip">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h20M5 10v8M19 10v8M3 18h4M17 18h4"/></svg>
+            Weight bench
+          </div>
+          <div class="equip">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4a1.6 1.6 0 1 0 0-.01"/><path d="m13 7-2.5 4L13 14l1 5M10.5 11 7 13l-2 5M13 14l-3.5 2L7 20"/></svg>
+            Treadmill
+          </div>
+          <div class="equip">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 7.5 5H5M15 9l-1.5-4h2"/></svg>
+            Exercise bike
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>My Fitness · Your weekly plan</footer>
 </main>
+
 <script>
-const plan=[
-{day:"Monday",type:"Upper body strength",duration:"45–55 min",items:[["Dumbbell bench press","3 × 10"],["One-arm dumbbell rows","3 × 10 each"],["Bicep curls","3 × 12"],["Lateral raises","2 × 12"],["Dumbbell floor press","2 × 10"],["Treadmill","10–15 min"]]},
-{day:"Tuesday",type:"Cardio and core",duration:"45–50 min",items:[["Exercise bike","20 min"],["Treadmill walking","15 min"],["Dead bugs","3 × 10"],["Plank","2 × 15–20 sec"],["Stretching","5 min"]]},
-{day:"Wednesday",type:"Full body strength",duration:"45–55 min",items:[["Goblet squats","3 × 10"],["Dumbbell Romanian deadlift","2 × 10"],["Dumbbell chest press","3 × 10"],["Dumbbell rows","2 × 12"],["Glute bridges","2 × 12"],["Exercise bike","10 min"]]},
-{day:"Thursday",type:"Cardio and upper body",duration:"About 45 min",items:[["Treadmill","15 min"],["Exercise bike","15 min"],["Seated bicep curls","2 × 12"],["Shoulder mobility","5 min"],["Stretching","5 min"]]},
-{day:"Friday",type:"Rest day",duration:"Day off",items:[]},
-{day:"Saturday",type:"Light activity",duration:"About 15 min",items:[["Easy exercise bike","10 min"],["Gentle stretching","5 min"]]},
-{day:"Sunday",type:"Light activity",duration:"About 15 min",items:[["Comfortable treadmill walk","10 min"],["Gentle stretching","5 min"]]}
+var plan = [
+  {day:"Monday", type:"Upper body strength", duration:"45–55 min", items:[
+    ["Dumbbell bench press","3 × 10","Lie on the bench, feet flat. Lower the dumbbells slowly to chest height, then press up without clashing them together."],
+    ["One-arm dumbbell rows","3 × 10 each side","One knee and hand on the bench, back flat. Pull the dumbbell up to your hip, squeeze, then lower slowly."],
+    ["Bicep curls","3 × 12","Elbows tucked by your sides. Curl up without swinging your back, and lower under control."],
+    ["Lateral raises","2 × 12","Use light weights. Raise your arms out to shoulder height with a slight bend in the elbows — no shrugging."],
+    ["Dumbbell floor press","2 × 10","Lie on the floor, upper arms resting lightly on the ground each rep, then press up. Great for controlled technique."],
+    ["Treadmill","10–15 min","A brisk walk or easy jog to finish. You should be able to speak in short sentences."]
+  ]},
+  {day:"Tuesday", type:"Cardio and core", duration:"45–50 min", items:[
+    ["Exercise bike","20 min","Steady pace — breathing hard but able to talk. Keep a smooth pedal stroke."],
+    ["Treadmill walking","15 min","Brisk walk, maybe with a slight incline. Stand tall and swing your arms."],
+    ["Dead bugs","3 × 10","On your back, arms up, knees bent. Slowly lower opposite arm and leg while keeping your lower back pressed to the floor."],
+    ["Plank","2 × 15–20 sec","Forearms down, body in one straight line. Squeeze your glutes and don't let your hips sag."],
+    ["Stretching","5 min","Gentle stretches for legs, chest and shoulders. Hold each for 20–30 seconds, never bouncing."]
+  ]},
+  {day:"Wednesday", type:"Full body strength", duration:"45–55 min", items:[
+    ["Goblet squats","3 × 10","Hold one dumbbell at your chest. Sit back and down, knees tracking over toes, chest up."],
+    ["Dumbbell Romanian deadlift","2 × 10","Soft knees, hinge at the hips and slide the dumbbells down your thighs until you feel a hamstring stretch. Flat back throughout."],
+    ["Dumbbell chest press","3 × 10","On the bench, press the dumbbells up over your chest and lower slowly to chest height."],
+    ["Dumbbell rows","2 × 12","Hinge forward with a flat back, or use the bench for support. Pull to your hips, not your chest."],
+    ["Glute bridges","2 × 12","Feet flat, drive through your heels and squeeze your glutes at the top for a second."],
+    ["Exercise bike","10 min","Easy spin to cool down and flush out tired legs."]
+  ]},
+  {day:"Thursday", type:"Cardio and upper body", duration:"About 45 min", items:[
+    ["Treadmill","15 min","Mix it up: 2 minutes brisk, 1 minute easy, and repeat."],
+    ["Exercise bike","15 min","Steady, comfortable effort. Keep your cadence smooth."],
+    ["Seated bicep curls","2 × 12","Sitting tall on the bench stops you swinging — let your arms do all the work."],
+    ["Shoulder mobility","5 min","Arm circles, wall slides and gentle band-style movements to keep shoulders healthy."],
+    ["Stretching","5 min","Focus on chest, shoulders and calves after today's work."]
+  ]},
+  {day:"Friday", type:"Rest day", duration:"Day off", items:[]},
+  {day:"Saturday", type:"Light activity", duration:"About 15 min", items:[
+    ["Easy exercise bike","10 min","Very easy pace — this is recovery, not a workout."],
+    ["Gentle stretching","5 min","Whatever feels tight. Breathe slowly and relax into each stretch."]
+  ]},
+  {day:"Sunday", type:"Light activity", duration:"About 15 min", items:[
+    ["Comfortable treadmill walk","10 min","An easy stroll to get ready for the week ahead."],
+    ["Gentle stretching","5 min","Full-body, slow and relaxed."]
+  ]}
 ];
-const total=plan.reduce((n,d)=>n+d.items.length,0);
-let checks={};try{checks=JSON.parse(localStorage.getItem("myFitnessChecks")||"{}")}catch(e){}
-let selected="Monday";
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("myFitnessChecks",JSON.stringify(checks))}
-function key(day,name){return day+"::"+name}
-function render(){
- const days=$("days");days.innerHTML="";
- plan.forEach(d=>{let b=document.createElement("button");b.className="day"+(selected===d.day?" active":"");b.textContent=d.day.slice(0,3);b.setAttribute("aria-label",d.day);b.onclick=()=>{selected=d.day;render()};days.appendChild(b)});
- const d=plan.find(x=>x.day===selected),list=$("exerciseList");
- $("dayTitle").textContent=d.day;$("dayMeta").textContent=d.type+" · "+d.duration;
- const pill=$("dayPill");pill.textContent=d.type;pill.className="pill"+(d.type==="Rest day"?" rest":d.type==="Light activity"?" light":"");
- list.innerHTML="";
- if(!d.items.length){list.innerHTML='<div class="restbox"><div class="emoji">☕</div><strong>Rest day!</strong><div class="meta">No workout today. Recover and recharge.</div></div>'}
- d.items.forEach(([name,reps])=>{
-  const k=key(d.day,name),done=!!checks[k],wrap=document.createElement("div");wrap.className="exercise"+(done?" done":"");
-  const cb=document.createElement("input");cb.type="checkbox";cb.checked=done;cb.id="ex"+d.items.indexOf(d.items.find(x=>x[0]===name));
-  cb.onchange=()=>{checks[k]=cb.checked;save();render()};
-  const label=document.createElement("label");label.htmlFor=cb.id;
-  const strong=document.createElement("strong");strong.textContent=name;
-  const small=document.createElement("small");small.textContent=reps;
-  label.append(strong,small);wrap.append(cb,label);list.appendChild(wrap);
- });
- const dayDone=d.items.filter(x=>checks[key(d.day,x[0])]).length,dayTotal=d.items.length;
- $("dayFill").style.width=(dayTotal?dayDone/dayTotal*100:0)+"%";
- $("dayProgress").textContent=dayTotal?`${dayDone} of ${dayTotal} exercises completed`:"Enjoy your rest.";
- $("doneMessage").style.display=dayTotal&&dayDone===dayTotal?"block":"none";
- const allDone=Object.values(checks).filter(Boolean).length;
- $("doneCount").textContent=allDone+"/"+total;$("percent").textContent=Math.round(allDone/total*100)+"%";$("overallFill").style.width=(allDone/total*100)+"%";
+
+var total = plan.reduce(function(n,d){return n + d.items.length;}, 0);
+var trainingDays = plan.filter(function(d){return d.items.length > 0;}).length;
+
+var checks = {};
+try { checks = JSON.parse(localStorage.getItem("myFitnessChecks") || "{}") || {}; } catch(e) { checks = {}; }
+function save(){ try { localStorage.setItem("myFitnessChecks", JSON.stringify(checks)); } catch(e){} }
+function key(day, name){ return day + "::" + name; }
+
+var todayIdx = (new Date().getDay() + 6) % 7; // Monday = 0
+var selected = plan[todayIdx].day;
+var openTips = {};
+
+function $(id){ return document.getElementById(id); }
+function dayDoneCount(d){
+  return d.items.filter(function(x){ return checks[key(d.day, x[0])]; }).length;
 }
-$("resetDay").onclick=()=>{plan.find(x=>x.day===selected).items.forEach(([n])=>delete checks[key(selected,n)]);save();render()};
-$("resetWeek").onclick=()=>{if(confirm("Reset all weekly checkmarks?")){checks={};save();render()}};
+function allDoneCount(){
+  return plan.reduce(function(n,d){ return n + dayDoneCount(d); }, 0);
+}
+
+var RING_C = 2 * Math.PI * 58;
+
+function celebrate(){
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var box = document.createElement("div");
+  box.className = "confetti";
+  var colours = ["#8fd41f","#14804a","#2563a8","#f59e0b","#ffffff"];
+  for (var i = 0; i < 70; i++){
+    var p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = colours[i % colours.length];
+    p.style.animationDuration = (1.6 + Math.random() * 1.6) + "s";
+    p.style.animationDelay = (Math.random() * 0.35) + "s";
+    p.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 3800);
+}
+
+function render(){
+  /* Day picker */
+  var days = $("days");
+  days.innerHTML = "";
+  plan.forEach(function(d, i){
+    var done = dayDoneCount(d), n = d.items.length;
+    var b = document.createElement("button");
+    b.className = "day" + (selected === d.day ? " active" : "");
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", selected === d.day ? "true" : "false");
+    b.setAttribute("aria-label", d.day + (i === todayIdx ? " (today)" : "") + (n ? ", " + done + " of " + n + " done" : ", rest day"));
+    var label = document.createElement("span");
+    label.textContent = d.day.slice(0,3);
+    var sub = document.createElement("small");
+    sub.textContent = i === todayIdx ? "Today" : (n === 0 ? "Rest" : done + "/" + n);
+    b.appendChild(label);
+    b.appendChild(sub);
+    if (n > 0 && done === n){
+      var tick = document.createElement("span");
+      tick.className = "tick";
+      tick.textContent = "✓ Done";
+      b.appendChild(tick);
+    } else if (n > 0){
+      var mini = document.createElement("span");
+      mini.className = "mini";
+      var fill = document.createElement("i");
+      fill.style.width = (done / n * 100) + "%";
+      mini.appendChild(fill);
+      b.appendChild(mini);
+    }
+    if (i === todayIdx){
+      var dot = document.createElement("span");
+      dot.className = "today-dot";
+      b.appendChild(dot);
+    }
+    b.onclick = function(){ selected = d.day; disarmReset(); render(); };
+    days.appendChild(b);
+  });
+
+  /* Selected day */
+  var d = plan.filter(function(x){ return x.day === selected; })[0];
+  var isToday = plan[todayIdx].day === selected;
+  $("dayTitle").textContent = d.day;
+  $("dayMeta").textContent = d.type + " · " + d.duration + (isToday ? " · Today" : "");
+  var pill = $("dayPill");
+  pill.textContent = d.type;
+  pill.className = "pill" + (d.type === "Rest day" ? " rest" : d.type === "Light activity" ? " light" : "");
+  $("warmup").style.display = d.items.length ? "flex" : "none";
+
+  var list = $("exerciseList");
+  list.innerHTML = "";
+  if (!d.items.length){
+    var rest = document.createElement("div");
+    rest.className = "restbox";
+    rest.innerHTML = '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>' +
+      "<strong>Rest day</strong><p>No workout today — muscles grow while you recover. Sleep well, eat well, and come back strong tomorrow.</p>";
+    list.appendChild(rest);
+  }
+  d.items.forEach(function(item, idx){
+    var name = item[0], reps = item[1], tip = item[2];
+    var k = key(d.day, name), done = !!checks[k];
+    var wrap = document.createElement("div");
+    wrap.className = "exercise" + (done ? " done" : "");
+
+    var main = document.createElement("div");
+    main.className = "ex-main";
+    var label = document.createElement("label");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = done;
+    cb.setAttribute("aria-label", name + ", " + reps);
+    cb.onchange = function(){
+      var wasComplete = dayDoneCount(d) === d.items.length;
+      checks[k] = cb.checked;
+      save();
+      render();
+      if (!wasComplete && cb.checked && dayDoneCount(d) === d.items.length) celebrate();
+    };
+    var text = document.createElement("span");
+    text.className = "ex-text";
+    var strong = document.createElement("strong");
+    strong.textContent = name;
+    var small = document.createElement("small");
+    small.textContent = reps;
+    text.appendChild(strong);
+    text.appendChild(small);
+    label.appendChild(cb);
+    label.appendChild(text);
+    main.appendChild(label);
+
+    var tipBtn = document.createElement("button");
+    tipBtn.className = "tip-btn";
+    tipBtn.textContent = openTips[k] ? "Hide tip" : "Form tip";
+    tipBtn.setAttribute("aria-expanded", openTips[k] ? "true" : "false");
+    tipBtn.onclick = function(){ openTips[k] = !openTips[k]; render(); };
+    main.appendChild(tipBtn);
+    wrap.appendChild(main);
+
+    var tipEl = document.createElement("div");
+    tipEl.className = "tip" + (openTips[k] ? " open" : "");
+    tipEl.textContent = tip;
+    wrap.appendChild(tipEl);
+    list.appendChild(wrap);
+  });
+
+  var done = dayDoneCount(d), n = d.items.length;
+  $("dayFill").style.width = (n ? done / n * 100 : 0) + "%";
+  $("dayBarWrap").style.display = n ? "block" : "none";
+  $("dayProgress").textContent = n
+    ? (done === n ? "All " + n + " exercises done." : done + " of " + n + " exercises completed — " + (n - done) + " to go.")
+    : "Enjoy your rest.";
+  $("doneMessage").className = "done-msg" + (n && done === n ? " show" : "");
+  $("markAll").disabled = !n || done === n;
+  $("resetDay").disabled = !done;
+
+  /* Header stats + ring */
+  var all = allDoneCount();
+  var pct = total ? Math.round(all / total * 100) : 0;
+  var sessions = plan.filter(function(x){ return x.items.length && dayDoneCount(x) === x.items.length; }).length;
+  $("percent").textContent = pct + "%";
+  $("ringCaption").textContent = all + " of " + total + " exercises";
+  var fg = $("ringFg");
+  fg.style.strokeDasharray = RING_C;
+  fg.style.strokeDashoffset = RING_C * (1 - (total ? all / total : 0));
+  $("statDone").textContent = all + "/" + total;
+  $("statSessions").textContent = sessions + "/" + trainingDays;
+  $("statLeft").textContent = total - all;
+
+  var today = plan[todayIdx];
+  $("todayChip").textContent = "Today is " + today.day + " — " + today.type.toLowerCase();
+
+  /* Week overview */
+  var overview = $("weekOverview");
+  overview.innerHTML = "";
+  plan.forEach(function(x, i){
+    var xd = dayDoneCount(x), xn = x.items.length;
+    var row = document.createElement("button");
+    row.className = "week-row" + (selected === x.day ? " selected" : "") + (i === todayIdx ? " is-today" : "");
+    row.setAttribute("aria-label", x.day + ", " + x.type + (xn ? ", " + xd + " of " + xn + " done" : ""));
+    var wd = document.createElement("span"); wd.className = "wd"; wd.textContent = x.day.slice(0,3);
+    var wt = document.createElement("span"); wt.className = "wt";
+    wt.textContent = x.type + (i === todayIdx ? " · today" : "");
+    var wbar = document.createElement("span"); wbar.className = "wbar";
+    var wf = document.createElement("i");
+    wf.style.width = (xn ? xd / xn * 100 : 0) + "%";
+    wbar.appendChild(wf);
+    var wc = document.createElement("span"); wc.className = "wc";
+    wc.textContent = xn ? xd + "/" + xn : "—";
+    row.appendChild(wd); row.appendChild(wt); row.appendChild(wbar); row.appendChild(wc);
+    row.onclick = function(){ selected = x.day; disarmReset(); render(); window.scrollTo({top:0, behavior:"smooth"}); };
+    overview.appendChild(row);
+  });
+}
+
+/* ---------- Reset controls (two-step confirm, no dialogs) ---------- */
+var resetArmed = false, resetTimer = null;
+function disarmReset(){
+  resetArmed = false;
+  clearTimeout(resetTimer);
+  var btn = $("resetWeek");
+  btn.textContent = "Reset whole week";
+  btn.classList.remove("danger-armed");
+}
+$("resetDay").onclick = function(){
+  var d = plan.filter(function(x){ return x.day === selected; })[0];
+  d.items.forEach(function(item){ delete checks[key(selected, item[0])]; });
+  save(); render();
+};
+$("markAll").onclick = function(){
+  var d = plan.filter(function(x){ return x.day === selected; })[0];
+  var wasComplete = d.items.length && dayDoneCount(d) === d.items.length;
+  d.items.forEach(function(item){ checks[key(selected, item[0])] = true; });
+  save(); render();
+  if (!wasComplete && d.items.length) celebrate();
+};
+$("resetWeek").onclick = function(){
+  if (!resetArmed){
+    resetArmed = true;
+    this.textContent = "Tap again to reset all";
+    this.classList.add("danger-armed");
+    var self = this;
+    resetTimer = setTimeout(function(){ disarmReset(); }, 4000);
+    return;
+  }
+  checks = {};
+  save();
+  disarmReset();
+  render();
+};
+
+/* ---------- Rest timer ---------- */
+var timerTotal = 60, timerLeft = 60, timerRunning = false, timerInt = null, audioCtx = null;
+function fmt(s){ return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function drawTimer(){
+  var disp = $("timerDisplay");
+  disp.textContent = fmt(Math.max(0, timerLeft));
+  disp.classList.toggle("timer-done", timerLeft === 0);
+  $("timerFill").style.width = (timerTotal ? Math.max(0, timerLeft) / timerTotal * 100 : 0) + "%";
+  $("timerToggle").textContent = timerRunning ? "Pause" : (timerLeft === 0 ? "Restart" : (timerLeft < timerTotal ? "Resume" : "Start"));
+  $("timerLabel").textContent = timerLeft === 0 ? "Rest over — next set!" : (timerRunning ? "Resting…" : "Between sets");
+}
+function beep(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    [0, 0.22, 0.44].forEach(function(offset){
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + offset);
+      gain.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + offset + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + offset + 0.2);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + offset);
+      osc.stop(audioCtx.currentTime + offset + 0.22);
+    });
+  } catch(e){}
+  if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+}
+function stopTimer(){ timerRunning = false; clearInterval(timerInt); timerInt = null; }
+$("timerPresets").addEventListener("click", function(e){
+  var btn = e.target.closest(".preset");
+  if (!btn) return;
+  stopTimer();
+  timerTotal = timerLeft = parseInt(btn.getAttribute("data-secs"), 10);
+  var presets = document.querySelectorAll(".preset");
+  presets.forEach(function(p){ p.classList.toggle("active", p === btn); });
+  drawTimer();
+});
+$("timerToggle").onclick = function(){
+  if (timerRunning){ stopTimer(); drawTimer(); return; }
+  if (timerLeft === 0) timerLeft = timerTotal;
+  /* Create/resume audio on this tap so the finish beep can play. */
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch(e){}
+  timerRunning = true;
+  drawTimer();
+  timerInt = setInterval(function(){
+    timerLeft -= 1;
+    if (timerLeft <= 0){
+      timerLeft = 0;
+      stopTimer();
+      drawTimer();
+      beep();
+      return;
+    }
+    drawTimer();
+  }, 1000);
+};
+$("timerReset").onclick = function(){
+  stopTimer();
+  timerLeft = timerTotal;
+  drawTimer();
+};
+
 render();
+drawTimer();
 </script>
-</body></html>
+</body>
+</html>
